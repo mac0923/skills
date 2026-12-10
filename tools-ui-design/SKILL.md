@@ -43,19 +43,21 @@ When designing with this spec, define the variables (colors, radii, font sizes) 
 | `--accent-fg` | `#ffffff` | `#14142a` | Text on the accent |
 | `--accent-soft` | `#eeedfd` | `#2b2c47` | Soft accent background (badges, "new" hints) |
 | `--sel` | `#ecebfb` | `#33345a` | Selected row |
+| `--pop-bg` | `rgba(255,255,255,.94)` | `rgba(42,42,48,.96)` | Translucent popover & toast surface (one step lighter than `--card` in dark) |
 
 **Status colors** each come with a soft background variant (`-soft`):
 
-| | Light | Dark |
-|---|---|---|
-| Success (green) | `#189a58` / `#e4f6ec` | `#6fd99b` / `#1e3a2b` |
-| Error (red) | `#d64545` / `#fbe9e9` | `#f28b82` / `#45272a` |
-| Warning (amber) | `#b45309` / `#fbf0df` | `#f2b544` / `#3f3220` |
+| Role | Variable | Light | Dark |
+|---|---|---|---|
+| Success (green) | `--ok` / `--ok-soft` | `#189a58` / `#e4f6ec` | `#6fd99b` / `#1e3a2b` |
+| Error (red) | `--err` / `--err-soft` | `#d64545` / `#fbe9e9` | `#f28b82` / `#45272a` |
+| Warning (amber) | `--warn` / `--warn-soft` | `#b45309` / `#fbf0df` | `#f2b544` / `#3f3220` |
 
 ### 2.2 Color rules
 
 - Every grey carries a faint blue-violet tint (e.g. `#1c1c21`, `#f4f4f6`), so the greys share a temperature with the indigo accent. Never use pure neutral grey.
-- **Dark mode flips the accent's lightness.** Light mode uses deep indigo with white text. Dark mode uses the pale periwinkle `#a5b4fc` with dark text, rather than a brightened deep indigo. Status colors likewise switch to pastel versions in dark mode.
+- **Indigo is the default accent, not a hard lock.** When adapting this spec to another brand hue, swap `--accent`, `--accent-fg`, `--accent-soft` and `--sel` while keeping the same contrast rule below (and tint the greys slightly to match).
+- **Dark mode flips the accent's lightness.** Light mode uses a deep accent with white text. Dark mode uses a pastel tint (`#a5b4fc` for indigo) with dark text, rather than a brightened deep hue. Status colors likewise switch to pastel versions in dark mode.
 - The accent appears only on the primary button, focus rings, the outline of an open field, "new" dots, soft badges and checked checkboxes.
 - An "on" toggle uses **ink (`--fg`)**, not the accent, so a column of toggles stays calm instead of reading as a row of blue lights.
 - Only floating layers (popovers, dialogs) get shadows. Cards get a 1px hairline border and no shadow.
@@ -80,7 +82,7 @@ When designing with this spec, define the variables (colors, radii, font sizes) 
 
 The theme switcher has three options: **System / Light / Dark**, defaulting to System.
 
-**The tray panel** sits on frosted glass (system vibrancy), and its own paint is only a thin tint:
+**The tray panel** (apply these overrides **only** when building a menu-bar or system-tray popover) sits on frosted glass (system vibrancy), and its own paint is only a thin tint:
 
 - The background is 93% `--bg` mixed with transparent.
 - Cards drop their border and use a 1px inset edge or shadow instead.
@@ -105,7 +107,7 @@ The key to the theme model is that every component references only semantic vari
 | 13px | Row titles, base body |
 | ~20px | KPI numbers |
 
-- **Weights:** 400 for body text, 500 for row titles, 560 for badges and buttons, and 600 for the brand name and section labels. Never go above 600 in the app (the marketing site uses heavier weights).
+- **Weights:** 400 for body text, 500 for row titles, 560 for badges and buttons, and 600 for the brand name and section labels. Never go above 600 in the app (the marketing site uses heavier weights). For CJK or non-variable fonts that do not support intermediate weights (560, 650, 680), fall back to standard 500, 600 and 700 so contrast stays predictable.
 - **Section labels:** 11px, weight 600, uppercase, `.05em` tracking, `--muted`.
 - **Numbers:** always `font-variant-numeric: tabular-nums` so columns align.
 - Row titles get slight negative tracking (`-.005em`) to look compact. Uppercase labels get positive tracking.
@@ -139,7 +141,7 @@ The key to the theme model is that every component references only semantic vari
 
 ## 6. Components
 
-**Header bar.** The brand (logo plus lowercase name) sits on the left. A segmented control, absolutely centered, serves as the main navigation, and icon buttons (refresh, settings) sit on the right. The bar has no background and no bottom border.
+**Header bar.** The brand (existing logo, if any, plus lowercase name) sits on the left. A segmented control, absolutely centered, serves as the main navigation, and icon buttons (refresh, settings) sit on the right. The bar has no background and no bottom border.
 
 **Segmented control (main navigation tabs).** There is no grey track; only the active item's thumb shows.
 
@@ -158,11 +160,15 @@ The card can end with a centered "Show N more ⌄" text button.
 
 **Field (pop-up button).** A `--pill` fill with a 6px radius and 25px height, with no border. It shows a brand icon and the value on the left and a small ⌄ on the right. While open, it gets a 1px accent inset outline.
 
+**Text input and search.** 27–28px tall (25px in compact toolbars) with a 6px radius, `--card` fill and a 1px `--line` border (or borderless `--pill` for inline search). Placeholders use `--faint`. On focus, replace the default browser outline with a 1px `--accent` border and a subtle `--accent-soft` ring.
+
 **Buttons** come in three tiers:
 
 - **Primary:** accent fill, `--accent-fg` text, weight 500. On hover it only brightens (`brightness(1.08)`) and does not change color.
 - **Secondary:** `--card` background with a 1px `--line` border and a barely visible shadow `0 1px 1px rgba(0,0,0,.04)`. On hover the border turns `--muted`.
 - **Text:** no background and `--ctl-fg` text; a `--pill` background appears on hover. A destructive button looks like a normal text button until hover, when it shows red text on a red soft background.
+
+**UI icons.** Use one consistent outline icon set across the app (SF Symbols on native Mac; Lucide or equivalent on web/cross-platform) at 14–16px inside 26px buttons, with a uniform 1.5px stroke and round caps/joins. Never mix icon families, filled/outline styles, or emoji in UI chrome.
 
 **Icon button.** 26px square with a 7px radius, `--muted` at rest. On hover or when active, a `--pill` background appears and the icon turns `--fg`.
 
@@ -174,9 +180,13 @@ The card can end with a centered "Show N more ⌄" text button.
 
 **"New" dot.** A 6px accent dot. When it appears it springs in, then sends out a single ripple ring, only once.
 
-**Popover.** A translucent `--pop-bg` (white at 94% in light mode, 96% in dark) with a 24px backdrop blur and an 11px radius. Its shadow has three layers: a wide soft shadow, a close shadow and a 0.5px edge.
+**Popover.** A translucent `--pop-bg` (94% white in light mode, 96% elevated dark surface in dark) with a 24px backdrop blur and an 11px radius. Its shadow has three layers: a wide soft shadow, a close shadow and a 0.5px edge.
 
 **Dialog.** A `--card` surface with a 14px radius, a 1px `--line` ring and a deep shadow `0 24px 60px rgba(0,0,0,.32)`. It defaults to 600px wide and grows up to 880px when the content needs room. The header and button bars stay fixed and only the middle scrolls.
+
+**Empty state.** Centered inside the card or content area with generous vertical padding: a quiet `--muted` single-line title, an optional short `--fg-2` hint, and at most one secondary action button. Avoid decorative illustrations.
+
+**Inline alert and toast.** Inline notices use the status `-soft` fill (`--ok-soft`, `--err-soft`, `--warn-soft`) with matching status text and a leading icon (never color alone). Transient toasts float like compact popovers (`--pop-bg`, blur, subtle edge shadow) and auto-dismiss without blocking work.
 
 **KPI tiles.** The tiles sit in a grid with 1px gaps, and `--line` showing through the gaps forms the dividers. Each tile has a small uppercase label above a large tabular number.
 
@@ -197,23 +207,22 @@ The card can end with a centered "Show N more ⌄" text button.
 
 ## 8. Logo and app-icon design language
 
+Apply this section **only when designing a new logo or app icon**. If the product already has a logo or mark, reuse it as-is—do not invent a replacement or a default mascot.
+
 ### 8.1 Logo form
 
-- **Subject:** a real animal or object tied to the product name, drawn as a **side-profile silhouette facing right** (the reading direction, which suggests moving forward). Prefer an animal: it carries more character and is more memorable than abstract geometry.
+- **Subject:** pick a motif tied directly to the product's name or function—a concrete object, tool symbol, clean geometric mark, or (only if the name suggests one) an animal. Never default to an unrelated animal or mascot. If the mark has a natural facing direction, face right (the reading direction, suggesting forward motion).
 - **Solid monochrome:** the whole logo is **one compound path in one color**, with no strokes, gradients, shadows or outlines. Every interior detail is carved out as **negative space**:
-  - The subject's most distinctive feature (markings, a color patch, a wing) becomes a large negative shape that creates black-and-white contrast.
-  - The eye is a small round hole that brings the silhouette to life.
-  - The extremities (tail, feathers, fur) are split by a few thin slits into 2–3 fanned strands.
-- **Pose and composition:**
-  - On a square grid (44×44), the subject spans almost the full width, with about 1/8 empty space above and below.
-  - The extremity sweeps up diagonally toward the upper left, for momentum.
-  - The body is round and bottom-weighted, for stability.
-  - The head's point (beak, nose, ear) is short and sharp and aims up and to the right.
-- **Line quality:** organic curves with a slight woodcut or print-making feel. Extremities end in sharp points while the body contour is a full curve, and the contrast between points and curves gives the mark its character.
+  - Express the subject's most distinctive structural feature with one or two bold negative shapes for clear figure–ground contrast.
+  - Keep interior cuts minimal and intentional—use thin gaps or a single focal cutout only where they clarify the form, never as decoration.
+- **Composition:**
+  - On a square grid (44×44), the mark spans most of the frame, with roughly 1/8 breathing room around it.
+  - Give the silhouette a grounded visual center with one clear focal point or directional cue so it reads cleanly at a glance.
+- **Line quality:** clean, deliberate curves and crisp corners with a slight print-making clarity. Avoid fussy micro-details or mushy shapes.
 - **Two levels of detail:**
-  - The full version, for 32px and up, keeps every slit and small accent.
-  - The small version, for 14–24px (header bar, tray, favicon), has fewer nodes and merges small negative shapes. It keeps only the silhouette, the main negative shapes and the eye.
-- **Recognition test:** at 16px with all color removed, the subject is still recognizable at a glance.
+  - The full version, for 32px and up, keeps fine cuts and secondary accents.
+  - The small version, for 14–24px (header bar, tray, favicon), has fewer nodes and merges tiny negative shapes, keeping only the outer silhouette and primary negative cutouts.
+- **Recognition test:** at 16px with all color removed, the mark is still recognizable at a glance.
 
 ### 8.2 Logo color and pairing
 
@@ -236,18 +245,17 @@ The card can end with a centered "Show N more ⌄" text button.
 - It has a neutral shadow at about 50% opacity, and translucency is off.
 - There is no gloss, highlight, outline or second color. The icon is simply **a silhouette on a sheet of paper**.
 
-### 8.5 Logo motion
+### 8.5 Logo motion (optional)
 
-- At rest the logo is drawn as one piece. To animate, it splits into three moving parts: the **appendage** (wing, arm, ear), the **extremity** (tail) and the **body**. Each part rotates around its own joint, and they are reassembled into one piece afterward so the cuts never show.
-- The animation plays once when the window opens and on hover. It lasts .9s with `cubic-bezier(.3,0,.3,1)`, and every part follows a damped oscillation:
-  - Appendage swing: +10° → −3° → +8° → −2° → +3° → 0
-  - Extremity flick: +16° → −7° → +9° → −3° → +2° → 0
-  - Body bob: −4° → +2° → −1° → 0
+- At rest the logo is drawn as one piece. If the mark has natural articulated parts (e.g., a dial, lid, handle, or limb), it can split into 2–3 moving parts during animation—each rotating slightly around its own pivot and reassembling afterward so cuts never show. Marks without natural moving parts can stay static or use a subtle single-piece tilt.
+- When used, the animation plays once when the window opens and on hover, lasting .9s with `cubic-bezier(.3,0,.3,1)` and a damped oscillation (e.g. primary part +10° → −3° → +6° → −2° → 0, base −4° → +2° → −1° → 0).
 - Settings can turn off the logo animation on its own, and it does not play when "Reduce motion" is on.
 
 ---
 
 ## 9. Marketing site
+
+Apply this section **only** when building a marketing website or landing page—do not mix these darker backgrounds or black-and-white buttons into the app UI.
 
 The site is **more black-and-white** than the app: the accent disappears too, leaving only ink and paper.
 
@@ -255,6 +263,7 @@ The site is **more black-and-white** than the app: the accent disappears too, le
   - Background: `#fafafa` in light mode and `#0b0b0c` in dark, which is deeper than the app's dark background.
   - Cards: white in light mode, `#161618` in dark.
   - Lines: `#e4e4e7` in light mode, `#26262a` in dark.
+  - Tertiary grey (`--ink3`): `#71717a` in light mode, `#8b8b94` in dark.
 - **Buttons:** the primary button is an **inverted ink block**, black on white in light mode and white on black in dark. It is 42px tall with a 10px radius and weight 560, and on hover it lowers its opacity. The secondary button is transparent with a hairline border.
 - **Headline:** 40–64px, weight 700, line height 1.04, `-.035em` tracking (very tight). The second half of the headline is dimmed to the tertiary grey (`--ink3`), giving a "claim + qualifier" rhythm.
 - **Other type:**
@@ -279,6 +288,7 @@ The site is **more black-and-white** than the app: the accent disappears too, le
 - [ ] Only floating layers have shadows.
 - [ ] Failure states are recognizable in greyscale.
 - [ ] Numbers use tabular figures.
-- [ ] The logo is ink, not the accent.
+- [ ] UI icons come from one consistent set and stroke weight (no emoji in chrome).
+- [ ] Monochrome brand logos use ink (`--fg`), not the accent (existing multi-color logos stay as-is).
 - [ ] With "Reduce motion" on, there is no translation or scaling animation.
 - [ ] Chrome text is not selectable; content text is.
